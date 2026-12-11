@@ -495,6 +495,23 @@ def build_contact():
     write('/contact/', page('Contact', body, '/contact/', section='/contact/'))
     write('/contact/thanks/', page('Thanks', '<section class="wrap page-head"><p class="label">Message sent</p><h1 class="display">Thanks!</h1><p class="lede">I’ll get back to you soon.</p><p style="margin-top:32px"><a class="btn ghost" href="/">Back to the homepage</a></p></section>', '/contact/thanks/'))
 
+# Legacy film section on the homepage. Set SHOW_FILM = True to bring it back.
+SHOW_FILM = False
+FILM = '''<section class="wrap section" id="legacy">
+<div class="section-head" style="align-items:flex-end">
+<div style="max-width:760px"><p class="label">Film · Leica SL2</p><h2 class="display film-title" style="margin-bottom:16px">Legacy</h2>
+<p style="margin:0;font-size:18px;color:var(--muted)">A short film made for the Leica SL2 about why I picked up a camera in the first place — and the legacy every photograph carries.</p></div>
+<a class="more" href="/video/">More films →</a>
+</div>
+<div class="film" data-loop="/media/legacy-loop-1080p.mp4" data-full="/media/legacy-full-1080p.mp4">
+<video autoplay muted loop playsinline preload="auto" poster="/media/legacy-poster.jpg" aria-label="Silent preview of the film Legacy"><source src="/media/legacy-loop-1080p.mp4" type="video/mp4"></video>
+<div class="controls">
+<button class="play" type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Play the full film with sound</button>
+<span class="muted"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m23 9-6 6"/><path d="m17 9 6 6"/></svg>Muted preview</span>
+</div>
+</div>
+</section>'''
+
 def build_home():
     g = PAGES.get('/gallery-main-images')
     hero = g['items'][0]['image'] if g and g['items'] else None
@@ -509,20 +526,7 @@ def build_home():
 </div></div>
 </section>
 
-<section class="wrap section" id="legacy">
-<div class="section-head" style="align-items:flex-end">
-<div style="max-width:760px"><p class="label">Film · Leica SL2</p><h2 class="display film-title" style="margin-bottom:16px">Legacy</h2>
-<p style="margin:0;font-size:18px;color:var(--muted)">A short film made for the Leica SL2 about why I picked up a camera in the first place — and the legacy every photograph carries.</p></div>
-<a class="more" href="/video/">More films →</a>
-</div>
-<div class="film" data-loop="/media/legacy-loop-1080p.mp4" data-full="/media/legacy-full-1080p.mp4">
-<video autoplay muted loop playsinline preload="auto" poster="/media/legacy-poster.jpg" aria-label="Silent preview of the film Legacy"><source src="/media/legacy-loop-1080p.mp4" type="video/mp4"></video>
-<div class="controls">
-<button class="play" type="button"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Play the full film with sound</button>
-<span class="muted"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m23 9-6 6"/><path d="m17 9 6 6"/></svg>Muted preview</span>
-</div>
-</div>
-</section>
+{FILM if SHOW_FILM else ""}
 
 <section class="wrap section">
 <div class="section-head"><h2>Galleries</h2><a class="more" href="/galleries/">All galleries →</a></div>
