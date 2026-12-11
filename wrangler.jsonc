@@ -1,7 +1,7 @@
 {
   // Cloudflare Workers config: serves the finished site in ./dist as static files.
   // _redirects and _headers inside dist/ are applied automatically.
-  "name": "jaycassario",
+  "name": "jaycassario-site",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
