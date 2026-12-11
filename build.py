@@ -26,6 +26,9 @@ CHECKOUT = CFG.get('presets_checkout', '')      # Stripe payment link, https://b
 PRICE = CFG.get('presets_price', '')            # shown on the buy button, e.g. "$60"
 DOWNLOAD = CFG.get('presets_download', '')      # where buyers download the presets after paying
 SITE = 'https://www.jaycassario.com'
+import hashlib
+# Version tag on css/js links, so browsers fetch the new file whenever it changes
+ASSET_V = hashlib.sha1(b''.join(open(os.path.join(ROOT, 'static', 'assets', f), 'rb').read() for f in ('site.css', 'site.js'))).hexdigest()[:8]
 SQS_PREFIX = 'content/v1/5046029284ae39da43aa47a2/'
 MISSING = set()
 
@@ -257,7 +260,7 @@ def page(title, body, path='', desc='', over=False, image=None, section=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v={ASSET_V}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -283,7 +286,7 @@ def page(title, body, path='', desc='', over=False, image=None, section=None):
 </div>
 </div>
 </footer>
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js?v={ASSET_V}" defer></script>
 </body>
 </html>
 '''
