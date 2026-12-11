@@ -496,7 +496,7 @@ def build_contact():
     write('/contact/thanks/', page('Thanks', '<section class="wrap page-head"><p class="label">Message sent</p><h1 class="display">Thanks!</h1><p class="lede">I’ll get back to you soon.</p><p style="margin-top:32px"><a class="btn ghost" href="/">Back to the homepage</a></p></section>', '/contact/thanks/'))
 
 # Legacy film section on the homepage. Set SHOW_FILM = True to bring it back.
-SHOW_FILM = False
+SHOW_FILM = True
 FILM = '''<section class="wrap section" id="legacy">
 <div class="section-head" style="align-items:flex-end">
 <div style="max-width:760px"><p class="label">Film · Leica SL2</p><h2 class="display film-title" style="margin-bottom:16px">Legacy</h2>
@@ -527,11 +527,6 @@ def build_home():
 </section>
 
 {FILM if SHOW_FILM else ""}
-
-<section class="wrap section">
-<div class="section-head"><h2>Galleries</h2><a class="more" href="/galleries/">All galleries →</a></div>
-<div class="mosaic">{tiles}</div>
-</section>
 
 <section class="wrap section">
 <div class="section-head"><h2>From the journal</h2><a class="more" href="/blog/">All posts →</a></div>
