@@ -1,16 +1,23 @@
 /* jaycassario.com — "Darkroom" */
 :root{
-  --bg:#0d0d0d; --panel:#151515; --tile:#1f1f1f; --line:#2c2c2c; --line2:#3a3a3a;
-  --ink:#f2f2f2; --ink2:#d6d6d6; --muted:#bdbdbd; --faint:#a6a6a6;
-  --accent:#e8453c;
+  color-scheme:light dark;
+  --bg:#f6f1e7; --panel:#efe8da; --tile:#e7dfd0; --line:#e2d9c8; --line2:#cdc2ad;
+  --ink:#1d1a16; --ink2:#3a352e; --muted:#565048; --faint:#6d665c;
+  --accent:#c9372d; --hover:#000000; --btn-hover-bg:#000000; --btn-hover-ink:#ffffff;
   --display:'Space Grotesk',system-ui,sans-serif; --body:Inter,system-ui,sans-serif;
   --wrap:1360px;
 }
+/* Night: follows the visitor's device (light/dark mode), like the Twisted Oaks site */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0d0d0d; --panel:#151515; --tile:#1f1f1f; --line:#2c2c2c; --line2:#3a3a3a;
+  --ink:#f2f2f2; --ink2:#d6d6d6; --muted:#bdbdbd; --faint:#a6a6a6;
+  --accent:#e8453c; --hover:#ffffff; --btn-hover-bg:#ffffff; --btn-hover-ink:#000000;
+}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:none}
-a:hover{color:#fff}
+a:hover{color:var(--hover)}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 40px}
 .narrow{max-width:760px;margin:0 auto;padding:0 40px}
@@ -40,7 +47,7 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;line-height:1.05;margi
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 26px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;border:0;cursor:pointer}
-.btn:hover{background:#fff;color:#000}
+.btn:hover{background:var(--btn-hover-bg);color:var(--btn-hover-ink)}
 .btn.ghost{background:none;color:var(--ink);border:1px solid #555}
 .btn.ghost:hover{border-color:var(--ink)}
 .pill{display:inline-block;padding:11px 18px;border:1px solid var(--line2);border-radius:999px;font-size:14px}
@@ -189,3 +196,14 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;line-height:1.05;margi
 .buybox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;max-width:1100px!important;padding:32px;margin:0 auto 48px;border:1px solid var(--line2);background:var(--panel)}
 .buybox b{font-family:var(--display);font-size:26px;font-weight:500;color:var(--ink)}
 .buybox p{margin:6px 0 0;font-size:15px;color:var(--faint)}
+
+/* Always light-on-dark: text over photos and the film */
+.site-header.over a,.site-header.over .logo,.site-header.over .menu-btn{color:#fff}
+.site-header.over .menu-btn{border-color:rgba(255,255,255,.5)}
+.hero h1,.hero .tag{color:#fff}
+.newcard,.newcard span:last-child{color:#f2f2f2}
+.tile span{color:#fff}
+.film .play{background:#f2f2f2;color:#0d0d0d}
+.film .muted{color:#fff}
+.prose a{border-bottom-color:#999}
+@media (max-width:900px){.site-header.over .nav a{color:var(--ink)}}
