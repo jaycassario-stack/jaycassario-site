@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers config: serves the finished site in ./dist as static files.
+  // _redirects and _headers inside dist/ are applied automatically.
+  "name": "jaycassario",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

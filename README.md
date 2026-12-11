@@ -19,11 +19,13 @@ pip install beautifulsoup4 lxml pillow
 python3 build.py
 ```
 
-## Cloudflare Pages settings
+## Cloudflare settings
+
+Deployed as a Cloudflare Worker with static assets (`wrangler.jsonc` points at `dist/`).
 
 - Build command: *(none)*
-- Build output directory: `dist`
+- Deploy command: `npx wrangler deploy`
 
 ## Limits to remember
 
-Cloudflare Pages allows up to 20,000 files per deploy and 25 MB per file.
+Cloudflare allows up to 20,000 static files per deploy and 25 MB per file.
