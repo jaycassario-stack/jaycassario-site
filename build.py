@@ -440,8 +440,11 @@ def build_pages():
         sect = '/galleries/' if (u in SHOW_URLS or p['type'] == 'gallery') else (path if path in nav_urls else None)
         write(path, page(title, body, path, image=local_img(cover) if cover else None, section=sect))
 
+# Hand-picked tile covers: gallery address -> image under static/img/covers/
+COVERS = {'/film-gallery-page': '/img/covers/film-scans.webp'}
+
 def tile(name, u, i, wide_at=(0, 4)):
-    cover = page_cover('/leica-m') if u == '/leica-galleries' else page_cover(u)
+    cover = COVERS.get(u) or (page_cover('/leica-m') if u == '/leica-galleries' else page_cover(u))
     img = f'<img src="{esc(local_img(cover))}" alt="" loading="lazy">' if cover else ''
     return f'<a class="tile{" wide" if i in wide_at else ""}" href="{path_of(u)}">{img}<span>{esc(name)}</span></a>'
 
