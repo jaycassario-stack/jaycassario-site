@@ -207,3 +207,13 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;line-height:1.05;margi
 .film .muted{color:#fff}
 .prose a{border-bottom-color:#999}
 @media (max-width:900px){.site-header.over .nav a{color:var(--ink)}}
+
+/* Hero: keep the person in the bottom-left of the photo visible; text sits on the darker right side */
+.hero img{object-position:20% 88%}
+.hero:after{background:linear-gradient(180deg,rgba(13,13,13,.55) 0%,rgba(13,13,13,0) 24%),linear-gradient(270deg,rgba(13,13,13,.78) 0%,rgba(13,13,13,.4) 38%,rgba(13,13,13,0) 62%)}
+.hero-copy .wrap{flex-direction:column;align-items:flex-end;text-align:right;gap:28px}
+@media (max-width:700px){
+  .hero-copy{bottom:auto;top:104px}
+  .hero:after{background:linear-gradient(180deg,rgba(13,13,13,.8) 0%,rgba(13,13,13,.45) 45%,rgba(13,13,13,0) 68%)}
+  .hero-copy .wrap{align-items:flex-start;text-align:left;gap:20px}
+}
