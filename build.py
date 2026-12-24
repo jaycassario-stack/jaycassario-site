@@ -428,11 +428,21 @@ ON_HOLD = {'/my-tools'}
 # Photos to leave off specific pages: page address -> words in the photo's file name
 HIDE_IMAGES = {'/press/': ['Oberwerth-logo', 'Badge_nominee_BLACK', 'educational-ambassador-line-logo-black']}
 
+# List items or paragraphs to leave off specific pages: page address -> words the item starts with
+HIDE_TEXT = {'/about/': ['My first DSLR camera was a Nikon D60', 'I have 3 full breed Mainecoon cats', 'I only have one tattoo']}
+
 def hide_images(content, path):
-    names = HIDE_IMAGES.get(path)
-    if not names:
+    names = HIDE_IMAGES.get(path, [])
+    texts = HIDE_TEXT.get(path, [])
+    if not names and not texts:
         return content
     soup = BeautifulSoup(content, 'lxml')
+    for el in soup.find_all(['li', 'p']):
+        if el.parent is None:
+            continue
+        t = el.get_text(' ', strip=True)
+        if any(t.startswith(x) for x in texts):
+            (el if el.name == 'li' else (el.find_parent('li') or el)).decompose()
     for img in soup.find_all('img'):
         if any(n in img.get('src', '') for n in names):
             (img.find_parent('figure') or img.find_parent('a') or img).decompose()
