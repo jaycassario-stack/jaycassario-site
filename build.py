@@ -422,6 +422,9 @@ def build_preset_thanks():
     out = page('Thank you', html_, '/presets/thank-you/').replace('<head>', '<head>\n<meta name="robots" content="noindex">', 1)
     write('/presets/thank-you/', out)
 
+# Pages on hold: a short "being updated" page with no links to it. Remove an address to bring the page back.
+ON_HOLD = {'/my-tools'}
+
 # Photos to leave off specific pages: page address -> words in the photo's file name
 HIDE_IMAGES = {'/press/': ['Oberwerth-logo', 'Badge_nominee_BLACK', 'educational-ambassador-line-logo-black']}
 
@@ -443,6 +446,10 @@ def build_pages():
             continue
         path = path_of(u)
         title = TITLES.get(path) or titlecase(p['title'])
+        if u in ON_HOLD:
+            hold = f'<section class="wrap page-head"><h1 class="display">{esc(title)}</h1><p class="lede">This page is being updated. Check back soon, or browse the <a href="/blog/category/gear-reviews/" style="border-bottom:1px solid #777">gear reviews</a> in the meantime.</p></section>'
+            write(path, page(title, hold, path).replace('<head>', '<head>\n<meta name="robots" content="noindex">', 1))
+            continue
         if p['type'] == 'gallery':
             content = gallery_html([(i['image'], None) for i in p['items'] if i.get('image')], title)
         elif p['type'] == 'products':
@@ -560,7 +567,7 @@ def build_home():
 <div class="txt"><p class="label" style="margin:0">Leica Pro Photographer</p>
 <h2>Working side by side with Leica Camera USA.</h2>
 <p>Field reviews, sample galleries and honest notes on the cameras and lenses I trust on wedding days and personal work.</p>
-<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px"><a class="btn" href="/blog/category/gear-reviews/">Gear reviews</a><a class="btn ghost" href="/my-tools/">My kit</a></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px"><a class="btn" href="/blog/category/gear-reviews/">Gear reviews</a>{'' if '/my-tools' in ON_HOLD else '<a class="btn ghost" href="/my-tools/">My kit</a>'}</div></div>
 </div>
 </section>
 
@@ -586,7 +593,7 @@ def build_meta():
     red += [f'{old} {new} 301' for old, new in RENAME.items()]
     open(os.path.join(OUT, '_redirects'), 'w').write('\n'.join(red) + '\n')
     open(os.path.join(OUT, '_headers'), 'w').write('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/assets/*\n  Cache-Control: public, max-age=604800\n\n/media/*\n  Cache-Control: public, max-age=2592000\n')
-    urls = ['/', '/galleries/', '/blog/', '/video/', '/contact/'] + [p['_path'] for p in posts] + [path_of(u) for u in PAGES if u not in SKIP]
+    urls = ['/', '/galleries/', '/blog/', '/video/', '/contact/'] + [p['_path'] for p in posts] + [path_of(u) for u in PAGES if u not in SKIP and u not in ON_HOLD]
     sm = ''.join(f'<url><loc>{SITE}{esc(u)}</loc></url>' for u in dict.fromkeys(urls))
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
