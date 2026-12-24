@@ -500,6 +500,9 @@ def build_pages():
         if path in ('/presets/', '/presets/samples/', '/presets/featured-artists/'):
             content = buy_box() + content
         cover = page_cover(u)
+        if cover and any(n in cover for n in HIDE_IMAGES.get(path, [])):
+            m = re.search(r'<img[^>]+src="(/img/[^"]+)"', content)
+            cover = m.group(1) if m else None
         body = f'''<section class="wrap page-head"><h1 class="display">{esc(title)}</h1></section>
 <div class="prose post-body">
 {content}
