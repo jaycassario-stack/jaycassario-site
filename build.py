@@ -439,7 +439,12 @@ REWORD = {'/about/': {
     'I have been on 3 missions trips to Guatemala': 'I have been on several missions trips to Guatemala, and sponsored a young Mayan girl for 5 years to help fund her schooling.',
 }}
 
+# Exact wording fixes on specific pages: page address -> [(old words, new words)]
+FIX_WORDS = {'/about/': [('6 long difficult years of trying', '8 long difficult years of trying')]}
+
 def hide_images(content, path):
+    for old, new in FIX_WORDS.get(path, []):
+        content = content.replace(old, new)
     names = HIDE_IMAGES.get(path, [])
     texts = HIDE_TEXT.get(path, [])
     reword = REWORD.get(path, {})
