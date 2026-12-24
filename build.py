@@ -422,6 +422,20 @@ def build_preset_thanks():
     out = page('Thank you', html_, '/presets/thank-you/').replace('<head>', '<head>\n<meta name="robots" content="noindex">', 1)
     write('/presets/thank-you/', out)
 
+# Photos to leave off specific pages: page address -> words in the photo's file name
+HIDE_IMAGES = {'/press/': ['Oberwerth-logo', 'Badge_nominee_BLACK', 'educational-ambassador-line-logo-black']}
+
+def hide_images(content, path):
+    names = HIDE_IMAGES.get(path)
+    if not names:
+        return content
+    soup = BeautifulSoup(content, 'lxml')
+    for img in soup.find_all('img'):
+        if any(n in img.get('src', '') for n in names):
+            (img.find_parent('figure') or img.find_parent('a') or img).decompose()
+    body = soup.body or soup
+    return body.decode_contents()
+
 def build_pages():
     nav_urls = {u for _, u in NAV}
     for u, p in PAGES.items():
@@ -436,6 +450,7 @@ def build_pages():
             content = buy_box() + content
         else:
             content = convert(p['mainContent'], title)
+        content = hide_images(content, path)
         if path in ('/presets/', '/presets/samples/', '/presets/featured-artists/'):
             content = buy_box() + content
         cover = page_cover(u)
