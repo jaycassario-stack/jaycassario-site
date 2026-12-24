@@ -318,9 +318,9 @@ CATS = {
 # New main photo for specific posts: post address -> (image, description, width, height).
 # It goes at the top of the post and is used for the journal thumbnail and link previews;
 # the post's old top photo moves down to just before its second section.
-POST_COVER = {'/blog/2026/5/synology-ds1525': ('/img/posts/beyond-the-shutter-backup-workflow.webp',
-    'Hand-drawn sketch of the Beyond the Shutter backup workflow: card reader to Mac, then a RAID and the Synology DS1525+ as two local photo copies, a HARBOUR-1 server for video over a 10GbE switch, and Backblaze as the off-site photo backup',
-    1672, 941)}
+POST_COVER = {'/blog/2026/5/synology-ds1525': ('/img/posts/beyond-the-shutter-data-workflow.webp',
+    'Hand-drawn sketch of the Beyond the Shutter data workflow: card reader to Mac, an OWC ThunderBay 4 RAID as local photo copy 1, TWISTED-1 (Synology DS1525+) as local copy 2 and HARBOUR-1 (DS1618+) as the six-bay video backup over a 10GbE switch, and Backblaze as the off-site photo backup',
+    1670, 942)}
 
 posts = sorted(DATA['blog'], key=lambda p: p['date'], reverse=True)
 for p in posts:
