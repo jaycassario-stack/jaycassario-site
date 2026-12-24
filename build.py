@@ -430,7 +430,8 @@ def build_preset_thanks():
 
 # Photos to leave off specific pages: page address -> words in the photo's file name
 HIDE_IMAGES = {'/press/': ['Oberwerth-logo', 'Badge_nominee_BLACK', 'educational-ambassador-line-logo-black'],
-               '/about/': ['jay-cassario-photographer.webp']}
+               '/about/': ['jay-cassario-photographer.webp'],
+               '/education/': ['Workshop-Iceland-Hero-Image']}
 
 # List items or paragraphs to leave off specific pages: page address -> words the item starts with
 HIDE_TEXT = {'/about/': ['My first DSLR camera was a Nikon D60', 'I have 3 full breed Mainecoon cats', 'I only have one tattoo', 'PERSONAL GALLERIES']}
@@ -445,9 +446,14 @@ REWORD = {'/about/': {
 # Exact wording fixes on specific pages: page address -> [(old words, new words)]
 FIX_WORDS = {'/about/': [('6 long difficult years of trying', '8 long difficult years of trying')]}
 
+# Headings to swap for other content on specific pages: page address -> {heading text: replacement HTML}
+SWAP_HEADINGS = {'/education/': {'5 Day Iceland Workshop': '<p class="lede" style="margin:0 auto 24px">Announcements coming soon.</p>'}}
+
 def hide_images(content, path):
     for old, new in FIX_WORDS.get(path, []):
         content = content.replace(old, new)
+    for head, new in SWAP_HEADINGS.get(path, {}).items():
+        content = re.sub(r'<h([234])>\s*' + re.escape(head) + r'\s*</h\1>', new, content)
     names = HIDE_IMAGES.get(path, [])
     texts = HIDE_TEXT.get(path, [])
     reword = REWORD.get(path, {})
