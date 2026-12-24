@@ -315,6 +315,13 @@ CATS = {
     'Harbour': ('harbour-media', 'Harbour Media'), 'Guest Posts': ('guest-posts', 'Guest Posts'),
 }
 
+# New main photo for specific posts: post address -> (image, description, width, height).
+# It goes at the top of the post and is used for the journal thumbnail and link previews;
+# the post's old top photo moves down to just before its second section.
+POST_COVER = {'/blog/2026/5/synology-ds1525': ('/img/posts/beyond-the-shutter-backup-workflow.webp',
+    'Hand-drawn sketch of the Beyond the Shutter backup workflow: card reader to Mac, then a RAID and the Synology DS1525+ as two local photo copies, a HARBOUR-1 server for video over a 10GbE switch, and Backblaze as the off-site photo backup',
+    1672, 941)}
+
 posts = sorted(DATA['blog'], key=lambda p: p['date'], reverse=True)
 for p in posts:
     p['_path'] = p['url'].rstrip('/') + '/'
@@ -324,6 +331,8 @@ for p in posts:
     p['_cat'] = CATS[p['_cats'][0]][1] if p['_cats'] else 'Journal'
     fi = p.get('featuredImage') or ''
     p['_img'] = fi if 'squarespace-cdn.com' in fi else first_image(p['body'])
+    if p['url'] in POST_COVER:
+        p['_img'] = POST_COVER[p['url']][0]
 
 # Wording fixes inside specific posts: post address -> [(old, new), ...]
 POST_FIX = {'/blog/2026/5/synology-ds1525': [('>the uncomfortable truth', '>The Uncomfortable Truth'),
@@ -345,6 +354,14 @@ def build_posts():
         content = convert(p['body'], p['_title'])
         for a, b in POST_FIX.get(p.get('url', ''), []):
             content = content.replace(a, b)
+        if p['url'] in POST_COVER:
+            src, alt, w, h = POST_COVER[p['url']]
+            m = re.match(r'\s*(<figure>.*?</figure>)', content, re.S)
+            if m:  # move the old top photo down to just before the second section heading
+                rest = content[m.end():]
+                h2s = [x.start() for x in re.finditer(r'<h2', rest)]
+                content = rest[:h2s[1]] + m.group(1) + rest[h2s[1]:] if len(h2s) > 1 else rest + m.group(1)
+            content = f'<figure><img src="{src}" alt="{esc(alt)}" width="{w}" height="{h}" decoding="async" fetchpriority="high"></figure>' + content
         content = cap_headings(content) or '<p>This post doesn’t have any text or photos yet.</p>'
         catlinks = ' '.join(f'<a href="/blog/category/{CATS[c][0]}/">{CATS[c][1]}</a>' for c in p['_cats']) or '<a href="/blog/">Journal</a>'
         tags = ''.join(f'<span>{esc(t)}</span>' for t in p['tags'][:12])
