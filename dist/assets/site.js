@@ -68,3 +68,10 @@
       });
   });
 })();
+
+// before/after sliders
+document.querySelectorAll('.ba input[type=range]').forEach(function (r) {
+  var box = r.parentNode;
+  function set() { box.style.setProperty('--p', r.value + '%'); }
+  r.addEventListener('input', set); set();
+});

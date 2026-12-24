@@ -449,7 +449,32 @@ FIX_WORDS = {'/about/': [('6 long difficult years of trying', '8 long difficult 
 # Headings to swap for other content on specific pages: page address -> {heading text: replacement HTML}
 SWAP_HEADINGS = {'/education/': {'5 Day Iceland Workshop': '<p class="lede" style="margin:0 auto 24px">Announcements coming soon.</p>'}}
 
+# Pages whose two-photo galleries are before/after pairs (first photo = edited, second = RAW) -> shown as a drag slider
+BEFORE_AFTER = {'/presets/'}
+
+def before_after(content):
+    soup = BeautifulSoup(content, 'lxml')
+    for g in soup.select('div.gallery'):
+        imgs = g.find_all('img')
+        if len(imgs) != 2 or imgs[0].get('width') != imgs[1].get('width') or imgs[0].get('height') != imgs[1].get('height'):
+            continue
+        after, before = imgs
+        w, h = after.get('width', '3'), after.get('height', '2')
+        box = BeautifulSoup(
+            f'<div class="ba" style="aspect-ratio:{w}/{h};width:min(100%,calc(82vh*{w}/{h}))">'
+            f'<img src="{esc(after["src"])}" alt="After: edited with Twisted Presets" loading="lazy" decoding="async">'
+            f'<div class="ba-before"><img src="{esc(before["src"])}" alt="Before: straight out of camera" loading="lazy" decoding="async"></div>'
+            '<span class="ba-tag ba-l">Before</span><span class="ba-tag ba-r">After</span>'
+            '<span class="ba-line" aria-hidden="true"><span class="ba-knob"></span></span>'
+            '<input type="range" min="0" max="100" value="50" step="0.5" aria-label="Drag to compare before and after">'
+            '</div>', 'lxml').div
+        g.replace_with(box)
+    body = soup.body
+    return ''.join(str(c) for c in body.children) if body else content
+
 def hide_images(content, path):
+    if path in BEFORE_AFTER:
+        content = before_after(content)
     for old, new in FIX_WORDS.get(path, []):
         content = content.replace(old, new)
     for head, new in SWAP_HEADINGS.get(path, {}).items():
