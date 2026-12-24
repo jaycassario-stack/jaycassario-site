@@ -34,7 +34,13 @@ SQS_PREFIX = 'content/v1/5046029284ae39da43aa47a2/'
 # and is hidden from search engines. Remove an address to bring that page back.
 #   /my-tools  My Gear page (put on hold Dec 24, 2026)
 #   /video     Video page and its video posts (put on hold Dec 24, 2026)
-ON_HOLD = {'/my-tools', '/video'}
+#   /twisted-presets-home  Twisted Presets page at /presets/ (put on hold Dec 24, 2026; its samples,
+#              featured-artists and installation pages stay live)
+ON_HOLD = {'/my-tools', '/video', '/twisted-presets-home'}
+# The site address for each held page whose address differs from its old Squarespace one
+HOLD_PATHS = {'/twisted-presets-home': '/presets'}
+# What the hold page suggests instead (default: gear reviews)
+HOLD_NOTE = {'/twisted-presets-home': 'Check back soon, or <a href="/contact/" style="border-bottom:1px solid #777">get in touch</a> with any preset questions in the meantime.'}
 MISSING = set()
 
 # ---------------------------------------------------------------- helpers
@@ -245,7 +251,7 @@ def page(title, body, path='', desc='', over=False, image=None, section=None):
     full = 'Jay Cassario — Leica Pro Photographer' if path == '/' else f'{t} — Jay Cassario'
     d = esc(desc or 'Leica Pro Photographer and owner of the award-winning Twisted Oaks Studio. Personal projects, gear reviews, workshops and collaborations.')
     og = f'<meta property="og:image" content="{SITE}{esc(image)}">' if image and image.startswith('/') else ''
-    links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if section == u else '') + f'>{n}</a>' for n, u in NAV if u.rstrip('/') not in ON_HOLD)
+    links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if section == u else '') + f'>{n}</a>' for n, u in NAV if u.rstrip('/') not in ON_HOLD | set(HOLD_PATHS.values()))
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -511,7 +517,7 @@ def build_pages():
         path = path_of(u)
         title = TITLES.get(path) or titlecase(p['title'])
         if u in ON_HOLD:
-            hold = f'<section class="wrap page-head"><h1 class="display">{esc(title)}</h1><p class="lede">This page is being updated. Check back soon, or browse the <a href="/blog/category/gear-reviews/" style="border-bottom:1px solid #777">gear reviews</a> in the meantime.</p></section>'
+            hold = f'<section class="wrap page-head"><h1 class="display">{esc(title)}</h1><p class="lede">This page is being updated. {HOLD_NOTE.get(u, 'Check back soon, or browse the <a href="/blog/category/gear-reviews/" style="border-bottom:1px solid #777">gear reviews</a> in the meantime.')}</p></section>'
             write(path, page(title, hold, path).replace('<head>', '<head>\n<meta name="robots" content="noindex">', 1))
             continue
         if p['type'] == 'gallery':
@@ -654,7 +660,7 @@ def build_home():
 </section>
 
 <section class="wrap section"><div class="boxes">
-<a class="box" href="/presets/"><span class="kicker">Shop</span><b>Twisted Presets</b><p>Lightroom presets, sample edits and featured artists.</p></a>
+{'' if '/twisted-presets-home' in ON_HOLD else '<a class="box" href="/presets/"><span class="kicker">Shop</span><b>Twisted Presets</b><p>Lightroom presets, sample edits and featured artists.</p></a>'}
 <a class="box" href="/education/"><span class="kicker">Learn</span><b>Workshops &amp; Education</b><p>Workshops, webinars and SLR Lounge features.</p></a>
 <a class="box" href="https://www.harbourmediaco.com" rel="noopener"><span class="kicker">Motion</span><b>Video by Harbour Media</b><p>Films and brand work from Harbour Media Co.</p></a>
 </div></section>'''
