@@ -426,10 +426,11 @@ def build_preset_thanks():
 ON_HOLD = {'/my-tools'}
 
 # Photos to leave off specific pages: page address -> words in the photo's file name
-HIDE_IMAGES = {'/press/': ['Oberwerth-logo', 'Badge_nominee_BLACK', 'educational-ambassador-line-logo-black']}
+HIDE_IMAGES = {'/press/': ['Oberwerth-logo', 'Badge_nominee_BLACK', 'educational-ambassador-line-logo-black'],
+               '/about/': ['jay-cassario-photographer.webp']}
 
 # List items or paragraphs to leave off specific pages: page address -> words the item starts with
-HIDE_TEXT = {'/about/': ['My first DSLR camera was a Nikon D60', 'I have 3 full breed Mainecoon cats', 'I only have one tattoo']}
+HIDE_TEXT = {'/about/': ['My first DSLR camera was a Nikon D60', 'I have 3 full breed Mainecoon cats', 'I only have one tattoo', 'PERSONAL GALLERIES']}
 
 # List items to reword on specific pages: page address -> {words the item starts with: new wording}
 REWORD = {'/about/': {
@@ -451,7 +452,7 @@ def hide_images(content, path):
             if t.startswith(start):
                 li.clear()
                 li.append(BeautifulSoup(f'<p><strong>{html.escape(new)}</strong></p>', 'lxml').p)
-    for el in soup.find_all(['li', 'p']):
+    for el in soup.find_all(['li', 'p', 'h2', 'h3', 'h4']):
         if el.parent is None:
             continue
         t = el.get_text(' ', strip=True)
