@@ -30,6 +30,11 @@ import hashlib
 # Version tag on css/js links, so browsers fetch the new file whenever it changes
 ASSET_V = hashlib.sha1(b''.join(open(os.path.join(ROOT, 'static', 'assets', f), 'rb').read() for f in ('site.css', 'site.js'))).hexdigest()[:8]
 SQS_PREFIX = 'content/v1/5046029284ae39da43aa47a2/'
+# Pages on hold: each shows a short "being updated" note, is left out of the menu, links and sitemap,
+# and is hidden from search engines. Remove an address to bring that page back.
+#   /my-tools  My Gear page (put on hold Dec 24, 2026)
+#   /video     Video page and its video posts (put on hold Dec 24, 2026)
+ON_HOLD = {'/my-tools', '/video'}
 MISSING = set()
 
 # ---------------------------------------------------------------- helpers
@@ -240,7 +245,7 @@ def page(title, body, path='', desc='', over=False, image=None, section=None):
     full = 'Jay Cassario — Leica Pro Photographer' if path == '/' else f'{t} — Jay Cassario'
     d = esc(desc or 'Leica Pro Photographer and owner of the award-winning Twisted Oaks Studio. Personal projects, gear reviews, workshops and collaborations.')
     og = f'<meta property="og:image" content="{SITE}{esc(image)}">' if image and image.startswith('/') else ''
-    links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if section == u else '') + f'>{n}</a>' for n, u in NAV)
+    links = ''.join(f'<a href="{u}"' + (' aria-current="page"' if section == u else '') + f'>{n}</a>' for n, u in NAV if u.rstrip('/') not in ON_HOLD)
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -422,8 +427,6 @@ def build_preset_thanks():
     out = page('Thank you', html_, '/presets/thank-you/').replace('<head>', '<head>\n<meta name="robots" content="noindex">', 1)
     write('/presets/thank-you/', out)
 
-# Pages on hold: a short "being updated" page with no links to it. Remove an address to bring the page back.
-ON_HOLD = {'/my-tools'}
 
 # Photos to leave off specific pages: page address -> words in the photo's file name
 HIDE_IMAGES = {'/press/': ['Oberwerth-logo', 'Badge_nominee_BLACK', 'educational-ambassador-line-logo-black'],
@@ -516,7 +519,17 @@ def build_galleries_index():
 <div class="pills">{"".join(f'<a class="pill" href="{u}">{esc(t)}</a>' for t, u in more)}</div></section>'''
     write('/galleries/', page('Galleries', body, '/galleries/', section='/galleries/'))
 
+def hold_page(title, path, note):
+    body = f'<section class="wrap page-head"><h1 class="display">{esc(title)}</h1><p class="lede">{note}</p></section>'
+    write(path, page(title, body, path).replace('<head>', '<head>\n<meta name="robots" content="noindex">', 1))
+
 def build_video():
+    if '/video' in ON_HOLD:
+        note = 'This page is being updated. Check back soon — for films and brand work, visit <a href="https://www.harbourmediaco.com" style="border-bottom:1px solid #777">Harbour Media</a>.'
+        hold_page('Video', '/video/', note)
+        for v in DATA['videoBlog']:
+            hold_page(titlecase(v['title']), v['url'].rstrip('/') + '/', note)
+        return
     vb = sorted(DATA['videoBlog'], key=lambda p: p['date'], reverse=True)
     cards = []
     for v in vb:
@@ -559,7 +572,7 @@ FILM = '''<section class="wrap section" id="legacy">
 <div class="section-head" style="align-items:flex-end">
 <div style="max-width:760px"><p class="label">Film · Leica SL2</p><h2 class="display film-title" style="margin-bottom:16px">Legacy</h2>
 <p style="margin:0;font-size:18px;color:var(--muted)">A short film made for the Leica SL2 about why I picked up a camera in the first place — and the legacy every photograph carries.</p></div>
-<a class="more" href="/video/">More films →</a>
+__MOREFILMS__
 </div>
 <div class="film" data-loop="/media/legacy-loop-1080p.mp4" data-full="/media/legacy-full-1080p.mp4">
 <video autoplay muted loop playsinline preload="auto" poster="/media/legacy-poster.jpg" aria-label="Silent preview of the film Legacy"><source src="/media/legacy-loop-1080p.mp4" type="video/mp4"></video>
@@ -584,7 +597,7 @@ def build_home():
 </div></div>
 </section>
 
-{FILM if SHOW_FILM else ""}
+{FILM.replace('__MOREFILMS__', '' if '/video' in ON_HOLD else '<a class="more" href="/video/">More films →</a>') if SHOW_FILM else ""}
 
 <section class="wrap section">
 <div class="section-head"><h2>From the journal</h2><a class="more" href="/blog/">All posts →</a></div>
@@ -623,7 +636,7 @@ def build_meta():
     red += [f'{old} {new} 301' for old, new in RENAME.items()]
     open(os.path.join(OUT, '_redirects'), 'w').write('\n'.join(red) + '\n')
     open(os.path.join(OUT, '_headers'), 'w').write('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/assets/*\n  Cache-Control: public, max-age=604800\n\n/media/*\n  Cache-Control: public, max-age=2592000\n')
-    urls = ['/', '/galleries/', '/blog/', '/video/', '/contact/'] + [p['_path'] for p in posts] + [path_of(u) for u in PAGES if u not in SKIP and u not in ON_HOLD]
+    urls = ['/', '/galleries/', '/blog/'] + ([] if '/video' in ON_HOLD else ['/video/']) + ['/contact/'] + [p['_path'] for p in posts] + [path_of(u) for u in PAGES if u not in SKIP and u not in ON_HOLD and not ('/video' in ON_HOLD and u == '/videos')]
     sm = ''.join(f'<url><loc>{SITE}{esc(u)}</loc></url>' for u in dict.fromkeys(urls))
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
