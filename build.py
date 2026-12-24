@@ -431,12 +431,26 @@ HIDE_IMAGES = {'/press/': ['Oberwerth-logo', 'Badge_nominee_BLACK', 'educational
 # List items or paragraphs to leave off specific pages: page address -> words the item starts with
 HIDE_TEXT = {'/about/': ['My first DSLR camera was a Nikon D60', 'I have 3 full breed Mainecoon cats', 'I only have one tattoo']}
 
+# List items to reword on specific pages: page address -> {words the item starts with: new wording}
+REWORD = {'/about/': {
+    'I am a Christian and grew up': 'I am a Christian and grew up in a strict christian family with my father being a deacon in our church.',
+    'My wife and I had our first and only child': 'My wife and I had our first and only child, Luke Valentino Cassario, on September 30th, 2014, after 8 long years of fighting infertility.',
+    'I have been on 3 missions trips to Guatemala': 'I have been on several missions trips to Guatemala, and sponsored a young Mayan girl for 5 years to help fund her schooling.',
+}}
+
 def hide_images(content, path):
     names = HIDE_IMAGES.get(path, [])
     texts = HIDE_TEXT.get(path, [])
-    if not names and not texts:
+    reword = REWORD.get(path, {})
+    if not names and not texts and not reword:
         return content
     soup = BeautifulSoup(content, 'lxml')
+    for li in soup.find_all('li'):
+        t = li.get_text(' ', strip=True)
+        for start, new in reword.items():
+            if t.startswith(start):
+                li.clear()
+                li.append(BeautifulSoup(f'<p><strong>{html.escape(new)}</strong></p>', 'lxml').p)
     for el in soup.find_all(['li', 'p']):
         if el.parent is None:
             continue
