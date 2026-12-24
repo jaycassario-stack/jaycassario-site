@@ -503,6 +503,8 @@ def build_pages():
         if cover and any(n in cover for n in HIDE_IMAGES.get(path, [])):
             m = re.search(r'<img[^>]+src="(/img/[^"]+)"', content)
             cover = m.group(1) if m else None
+        if path in SHARE_IMAGES:
+            cover = SHARE_IMAGES[path]
         body = f'''<section class="wrap page-head"><h1 class="display">{esc(title)}</h1></section>
 <div class="prose post-body">
 {content}
@@ -511,6 +513,9 @@ def build_pages():
         write(path, page(title, body, path, image=local_img(cover) if cover else None, section=sect))
 
 # Hand-picked tile covers: gallery address -> image under static/img/covers/
+# Share-preview image per page (what shows when the link is shared)
+SHARE_IMAGES = {'/education/': '/img/1541568900444-H8Q9641AO0CW950VQT63/26722250928_36c105132c_k.webp'}
+
 COVERS = {'/film-gallery-page': '/img/covers/film-scans.webp'}
 
 def tile(name, u, i, wide_at=(0, 4)):
