@@ -325,9 +325,27 @@ for p in posts:
     fi = p.get('featuredImage') or ''
     p['_img'] = fi if 'squarespace-cdn.com' in fi else first_image(p['body'])
 
+# Wording fixes inside specific posts: post address -> [(old, new), ...]
+POST_FIX = {'/blog/2026/5/synology-ds1525': [('>the uncomfortable truth', '>The Uncomfortable Truth'),
+                                             ('Real-World WorkflowS', 'Real-World Workflows'),
+                                             ('MY PERSONAL backup solution', 'My Personal Backup Solution')]}
+
+def cap_headings(content):
+    """Start every heading in a post with a capital letter (leaves web addresses, hashtags and @handles alone)."""
+    def fix(m):
+        inner = m.group(2)
+        t = re.match(r'((?:\s|<[^>]+>)*)([a-z])', inner)
+        if not t or re.match(r'(?:\s|<[^>]+>)*(?:www\.|https?:|[a-z0-9.-]+\.(?:com|net|org)\b)', inner):
+            return m.group(0)
+        return m.group(1) + inner[:t.end(1)] + t.group(2).upper() + inner[t.end(2):] + m.group(3)
+    return re.sub(r'(<h[1-6][^>]*>)(.*?)(</h[1-6]>)', fix, content, flags=re.S)
+
 def build_posts():
     for i, p in enumerate(posts):
-        content = convert(p['body'], p['_title']) or '<p>This post doesn’t have any text or photos yet.</p>'
+        content = convert(p['body'], p['_title'])
+        for a, b in POST_FIX.get(p.get('url', ''), []):
+            content = content.replace(a, b)
+        content = cap_headings(content) or '<p>This post doesn’t have any text or photos yet.</p>'
         catlinks = ' '.join(f'<a href="/blog/category/{CATS[c][0]}/">{CATS[c][1]}</a>' for c in p['_cats']) or '<a href="/blog/">Journal</a>'
         tags = ''.join(f'<span>{esc(t)}</span>' for t in p['tags'][:12])
         newer = posts[i - 1] if i > 0 else None
