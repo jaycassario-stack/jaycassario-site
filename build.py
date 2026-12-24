@@ -322,6 +322,10 @@ POST_COVER = {'/blog/2026/5/synology-ds1525': ('/img/posts/beyond-the-shutter-da
     'Hand-drawn sketch of the Beyond the Shutter data workflow: card reader to Mac, an OWC ThunderBay 4 RAID as local photo copy 1, TWISTED-1 (Synology DS1525+) as local copy 2 and HARBOUR-1 (DS1618+) as the six-bay video backup over a 10GbE switch, and Backblaze as the off-site photo backup',
     1670, 942)}
 
+# Homepage main photo, and a smaller copy for link previews
+HERO_IMAGE = '/img/hero/forest-fog-color.webp'
+HERO_SHARE = '/img/hero/forest-fog-color-share.jpg'
+
 posts = sorted(DATA['blog'], key=lambda p: p['date'], reverse=True)
 for p in posts:
     p['_path'] = p['url'].rstrip('/') + '/'
@@ -665,7 +669,7 @@ __MOREFILMS__
 
 def build_home():
     g = PAGES.get('/gallery-main-images')
-    hero = g['items'][0]['image'] if g and g['items'] else None
+    hero = HERO_IMAGE or (g['items'][0]['image'] if g and g['items'] else None)
     latest = posts[0]
     tiles = ''.join(tile(n, u, i) for i, (n, u) in enumerate(SHOWCASE[:6]))
     leica_img = page_cover('/leica-sl')
@@ -699,7 +703,7 @@ def build_home():
 <a class="box" href="/education/"><span class="kicker">Learn</span><b>Workshops &amp; Education</b><p>Workshops, webinars and SLR Lounge features.</p></a>
 <a class="box" href="https://www.harbourmediaco.com" rel="noopener"><span class="kicker">Motion</span><b>Video by Harbour Media</b><p>Films and brand work from Harbour Media Co.</p></a>
 </div></section>'''
-    write('/', page('Home', body, '/', over=True, image=local_img(hero) if hero else None))
+    write('/', page('Home', body, '/', over=True, image=HERO_SHARE))
 
 def build_404():
     body = '<section class="wrap page-head"><p class="label">404</p><h1 class="display">Lost the light.</h1><p class="lede">That page isn’t here. Try the journal or the galleries.</p><p style="margin-top:32px;display:flex;gap:14px;flex-wrap:wrap"><a class="btn" href="/blog/">Journal</a><a class="btn ghost" href="/galleries/">Galleries</a></p></section>'
